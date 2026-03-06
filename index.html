@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ORION // Internal Project Archive</title>
+  <style>
+    :root{
+      --bg-0:#05070a;
+      --bg-1:#0b1118;
+      --bg-2:#0a0f15;
+      --text-1:#d8e6ff;
+      --text-2:#7f9bbd;
+      --text-3:#5f7896;
+      --accent:#7aa9ff;
+      --accent-2:#9fc2ff;
+      --border-1:#1b2a3a;
+      --border-2:#24394f;
+      --ok:#6efc7a;
+      --warn:#ffd27a;
+      --bad:#ff7a96;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius:14px;
+      --shadow:0 14px 40px rgba(0,0,0,.45);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:var(--mono);
+      color:var(--text-1);
+      background:
+        radial-gradient(1200px 900px at 20% 0%, rgba(122,169,255,.10), transparent 55%),
+        radial-gradient(900px 600px at 85% 15%, rgba(110,252,122,.05), transparent 55%),
+        var(--bg-0);
+      overflow:hidden;
+    }
+
+    .topbar{
+      height:62px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 14px;
+      border-bottom:1px solid var(--border-1);
+      background:linear-gradient(180deg, rgba(11,17,24,.95), rgba(10,15,21,.92));
+      position:relative;
+      z-index:10;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:320px;
+    }
+    .logo{
+      width:32px;
+      height:32px;
+      border-radius:10px;
+      border:1px solid var(--border-2);
+      background:linear-gradient(180deg, rgba(122,169,255,.18), rgba(122,169,255,.06));
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+    .logo:before{
+      content:"";
+      position:absolute;
+      inset:-35%;
+      background:linear-gradient(90deg, transparent, rgba(122,169,255,.16), transparent);
+      transform:rotate(25deg);
+      animation:sweep 7s linear infinite;
+    }
+    @keyframes sweep{
+      0%{ transform:translateX(-40%) rotate(25deg); }
+      100%{ transform:translateX(40%) rotate(25deg); }
+    }
+    .logo span{
+      position:relative;
+      font-size:11px;
+      letter-spacing:.08em;
+      font-weight:700;
+    }
+    .titles{ display:flex; flex-direction:column; line-height:1.05; }
+    .t1{
+      font-size:12px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+    }
+    .t2{
+      margin-top:3px;
+      font-size:10px;
+      color:var(--text-2);
+      letter-spacing:.10em;
+      text-transform:uppercase;
+    }
+
+    .topCenter{
+      font-size:10px;
+      color:var(--text-2);
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      text-align:center;
+      padding:0 10px;
+    }
+    .topCenter b{ color:var(--accent); font-weight:600; }
+
+    .controls{
+      min-width:320px;
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      align-items:center;
+    }
+    .pill{
+      border:1px solid var(--border-2);
+      background:rgba(11,17,24,.55);
+      padding:7px 10px;
+      border-radius:999px;
+      color:var(--text-2);
+      font-size:10px;
+      letter-spacing:.10em;
+      text-transform:uppercase;
+      white-space:nowrap;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .dot{
+      width:7px;
+      height:7px;
+      border-radius:999px;
+      background:var(--ok);
+      box-shadow:0 0 18px rgba(110,252,122,.26);
+    }
+    .search{
+      width:320px;
+      max-width:38vw;
+      border:1px solid var(--border-2);
+      background:rgba(10,15,21,.72);
+      border-radius:999px;
+      padding:8px 12px;
+      color:var(--text-1);
+      font-size:11px;
+      letter-spacing:.06em;
+      outline:none;
+    }
+    .search::placeholder{ color:rgba(127,155,189,.65); }
+
+    .wrap{
+      height:calc(100% - 62px);
+      display:grid;
+      grid-template-columns:280px 400px 1fr;
+      gap:12px;
+      padding:12px;
+    }
+    .panel{
+      min-height:0;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      border:1px solid var(--border-1);
+      border-radius:var(--radius);
+      background:rgba(11,17,24,.70);
+      box-shadow:var(--shadow);
+    }
+    .panelHeader{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border-1);
+      background:linear-gradient(180deg, rgba(10,15,21,.9), rgba(11,17,24,.65));
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+    }
+    .panelHeader .label{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      color:var(--text-2);
+      font-size:10px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+    }
+    .chip{
+      font-size:10px;
+      color:var(--text-3);
+      border:1px solid var(--border-2);
+      background:rgba(10,15,21,.55);
+      border-radius:999px;
+      padding:4px 8px;
+      letter-spacing:.10em;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+    .panelBody{
+      min-height:0;
+      overflow:auto;
+      padding:10px;
+      scrollbar-color: var(--border-2) transparent;
+    }
+    .panelBody::-webkit-scrollbar{ width:10px; }
+    .panelBody::-webkit-scrollbar-thumb{
+      background:rgba(36,57,79,.7);
+      border-radius:999px;
+      border:2px solid transparent;
+      background-clip:padding-box;
+    }
+
+    .navBtn, .fileBtn{
+      width:100%;
+      text-align:left;
+      background:transparent;
+      color:var(--text-1);
+      border:1px solid transparent;
+      border-radius:12px;
+      padding:10px;
+      margin-bottom:8px;
+      cursor:pointer;
+      transition:.12s ease;
+    }
+    .navBtn:hover, .fileBtn:hover{
+      background:rgba(122,169,255,.06);
+      border-color:rgba(122,169,255,.18);
+    }
+    .navBtn.active, .fileBtn.active{
+      background:rgba(122,169,255,.10);
+      border-color:rgba(122,169,255,.28);
+    }
+    .navTop, .fileTop{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+    }
+    .navName, .fileId{
+      font-size:11px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+    }
+    .navDesc, .fileShort{
+      margin-top:5px;
+      color:var(--text-2);
+      font-size:10px;
+      letter-spacing:.05em;
+      line-height:1.4;
+    }
+    .count{
+      font-size:10px;
+      color:var(--text-2);
+      border:1px solid var(--border-2);
+      background:rgba(10,15,21,.55);
+      border-radius:999px;
+      padding:4px 8px;
+      letter-spacing:.10em;
+      flex:0 0 auto;
+      text-transform:uppercase;
+    }
+    .fileMeta{
+      font-size:10px;
+      color:var(--text-3);
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+
+    .viewerTitle{
+      margin:0;
+      font-size:12px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+    }
+    .viewerSub{
+      margin-top:6px;
+      color:var(--text-2);
+      font-size:10px;
+      letter-spacing:.06em;
+      line-height:1.5;
+    }
+    .viewerBox{
+      margin-top:10px;
+      border:1px solid var(--border-1);
+      border-radius:12px;
+      background:rgba(10,15,21,.55);
+      padding:12px;
+      white-space:pre-wrap;
+      line-height:1.58;
+      font-size:11px;
+      color:var(--text-1);
+    }
+    .muted{ color:var(--text-2); }
+    .accent{ color:var(--accent); }
+    .warn{ color:var(--warn); }
+    .bad{ color:var(--bad); }
+
+    .footer{
+      padding:9px 12px;
+      border-top:1px solid var(--border-1);
+      background:rgba(10,15,21,.55);
+      color:rgba(127,155,189,.72);
+      font-size:10px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      user-select:none;
+    }
+    .kbd{
+      font-size:10px;
+      border:1px solid var(--border-2);
+      background:rgba(11,17,24,.6);
+      padding:3px 7px;
+      border-radius:8px;
+      color:var(--text-2);
+      letter-spacing:.10em;
+    }
+
+    .loaderWrap{
+      height:4px;
+      width:100%;
+      position:absolute;
+      left:0;
+      bottom:-1px;
+      overflow:hidden;
+      pointer-events:none;
+    }
+    .loader{
+      height:100%;
+      width:0%;
+      opacity:0;
+      background:var(--ok);
+      box-shadow:0 0 20px rgba(110,252,122,.25);
+      transition:opacity .15s ease;
+    }
+
+    @media (max-width:1100px){
+      body{ overflow:auto; }
+      .wrap{ grid-template-columns:1fr; height:auto; }
+      .topbar{ position:sticky; top:0; z-index:20; }
+      .brand, .controls{ min-width:unset; }
+      .search{ width:45vw; max-width:unset; }
+      .topCenter{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo"><span>ORI</span></div>
+      <div class="titles">
+        <div class="t1">ORION Project Archive</div>
+        <div class="t2">Neural-Optic Weapons Interface Program</div>
+      </div>
+    </div>
+
+    <div class="topCenter">
+      Subject integration was never intended to scale. <b>Compatibility remains singular.</b>
+    </div>
+
+    <div class="controls">
+      <div class="pill"><span class="dot"></span> restricted node stable</div>
+      <input id="search" class="search" placeholder="Search ORION records..." />
+    </div>
+
+    <div class="loaderWrap"><div id="loader" class="loader"></div></div>
+  </div>
+
+  <div class="wrap">
+    <section class="panel">
+      <div class="panelHeader">
+        <div class="label">Categories <span class="chip" id="catCountChip">—</span></div>
+        <div class="chip">ORI-NODE-03</div>
+      </div>
+      <div class="panelBody" id="catList"></div>
+      <div class="footer">
+        <span>subject class: active</span>
+        <span><span class="kbd">/</span> focus</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panelHeader">
+        <div class="label">Files <span class="chip" id="docCountChip">—</span></div>
+        <div class="chip" id="activeCategoryChip">ALL</div>
+      </div>
+      <div class="panelBody" id="fileList"></div>
+      <div class="footer">
+        <span>view: sanitized-internal</span>
+        <span><span class="kbd">Esc</span> clear</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panelHeader">
+        <div class="label">Viewer <span class="chip" id="viewerChip">ready</span></div>
+        <div class="chip">clearance: black-7</div>
+      </div>
+      <div class="panelBody">
+        <h3 class="viewerTitle" id="viewerTitle">ORION PROJECT</h3>
+        <div class="viewerSub" id="viewerSub">
+          Internal archive for architecture, diagnostics, phenomenology, and subject integration notes.
+        </div>
+        <div class="viewerBox" id="viewerBox">Select a category, then choose a file.</div>
+      </div>
+      <div class="footer">
+        <span id="stamp">last updated: 2026-03-05</span>
+        <span>audit: live</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { key:"overview", name:"Overview", desc:"Program scope, intent, and subject status." },
+      { key:"integration", name:"Integration", desc:"Implantation, injection phase, and subject adaptation." },
+      { key:"diagnostics", name:"Diagnostics", desc:"System health, neural load, calibration, failure markers." },
+      { key:"architecture", name:"Architecture", desc:"Optic stack, signal pathway, and interface behavior." },
+      { key:"chemistry", name:"Chemistry", desc:"Carrier compounds, bonding medium, and stabilization notes." },
+      { key:"security", name:"Security", desc:"Intrusion resistance, lockouts, and hostile control risk." },
+      { key:"phenomenology", name:"Phenomenology", desc:"What the subject perceives and can perform." },
+      { key:"incident", name:"Post-Incident", desc:"Retrofit notes and changes after traumatic loss event." }
+    ];
+
+    const FILES = [
+      {
+        id:"ORI-0001",
+        category:"overview",
+        short:"Program summary and compatibility statement.",
+        content:`PROJECT ORION
+Neural-Optic Weapons Interface Program
+
+PURPOSE
+ORION was developed to produce a bonded ocular-computational platform capable of perceiving, prioritizing, and interacting with dense electronic environments faster than conventional tactical systems.
+
+CORE THESIS
+Standard optics observe.
+ORION interprets.
+Advanced bonded instances do not merely display data; they restructure sensory hierarchy so the subject experiences threat topology as immediate, spatially anchored meaning.
+
+COMPATIBILITY NOTE
+Program history indicates severe rejection, dissociation, or neural collapse in prior test subjects.
+Current active subject remains the first documented long-term integration success.
+
+PUBLIC MISCHARACTERIZATION
+ORION is not "a camera in the skull."
+It is closer to a living interface layer fused into visual cognition.`
+      },
+      {
+        id:"ORI-0102",
+        category:"integration",
+        short:"Injection phase and implant integration summary.",
+        content:`SUBJECT INTEGRATION // SUMMARY
+
+PHASE I — TRAUMATIC ACCESS / SURGICAL PREPARATION
+Following catastrophic ocular loss, the orbital cavity was stabilized and cleared for prosthetic anchor placement.
+
+PHASE II — INJECTION LATTICE
+A bio-conductive carrier medium was introduced in controlled stages. The medium was designed to:
+- reduce inflammatory rejection
+- create a temporary scaffold for neuro-electrical bonding
+- encourage interface continuity between residual optic structures and the synthetic receptor stack
+
+PHASE III — ANCHORING + BONDING
+The ocular assembly was seated into a reinforced socket mount and linked to a microfilament lattice extending into surviving neural pathways.
+
+PHASE IV — ADAPTATION WINDOW
+Initial subject reports included:
+- visual doubling
+- phantom geometries
+- sensory overload
+- difficulty separating "seen" objects from "mapped" objects
+
+IMPORTANT
+The chemistry and procedure here are intentionally summarized.
+This archive records conceptual phases, not replicable medical instructions.`
+      },
+      {
+        id:"ORI-0107",
+        category:"integration",
+        short:"Adaptation symptoms during early weeks of use.",
+        content:`EARLY ADAPTATION MARKERS
+
+Observed across initial recovery period:
+- persistent pressure sensation behind the prosthetic anchor
+- pulse-linked flicker during stress
+- transient metallic taste during calibration spikes
+- involuntary focus lock on powered devices
+- fatigue following prolonged multi-layer rendering
+
+Cognitive effects:
+- altered sense of depth when digital overlays became dominant
+- uncertainty distinguishing real edges from predictive vectors
+- intermittent emotional flattening during high-load targeting states
+
+Clinical note:
+Subject demonstrated unusual tolerance for cross-modal blending.
+This remains rare and may explain survival where previous candidates failed.`
+      },
+      {
+        id:"ORI-0201",
+        category:"diagnostics",
+        short:"Baseline diagnostics and acceptable drift bands.",
+        content:`BASELINE DIAGNOSTICS
+
+HEALTH DOMAINS MONITORED
+- anchor stability
+- optic motor response
+- receptor noise
+- thermal rise
+- neural load
+- prediction cascade stability
+- phantom signal frequency
+
+STATUS FLAGS
+GREEN
+Normal operating envelope.
+
+AMBER
+Increased phantom overlay frequency, heat accumulation, or mild interface desync.
+
+RED
+Severe predictive echo, involuntary lock behavior, pain spike, or unstable mapping.
+
+KNOWN FAILURE EXPERIENCE
+The system rarely "goes dark" cleanly.
+It more often becomes too loud:
+- more labels than objects
+- too many trajectories
+- excessive signal ghosts
+- visual space collapsing into competing annotations`
+      },
+      {
+        id:"ORI-0208",
+        category:"diagnostics",
+        short:"Phantom signal structures and false-positive geometry.",
+        content:`PHANTOM SIGNAL STRUCTURES
+
+One of ORION's most anomalous traits is its tendency to map patterns that should not be available from the immediate environment.
+
+Examples include:
+- outlining unpowered electronics
+- tracing probable circuit layouts through walls
+- marking absent connections as if they were once live
+- rendering network-like pathways where no standard telemetry should exist
+
+Interpretations remain divided:
+1) prediction overreach
+2) latent environmental inference beyond intended design
+3) unresolved anomaly introduced during earlier test phases
+
+Subject report language:
+"Sometimes it sees what a thing wants to be, not just what it is."
+
+Operational risk:
+Useful results and false positives can feel identical in the moment.`
+      },
+      {
+        id:"ORI-0303",
+        category:"architecture",
+        short:"Optic stack, neural bridge, and interpretation engine.",
+        content:`ARCHITECTURE OVERVIEW
+
+ORION consists of four major layers:
+
+1) SYNTHETIC RECEPTOR STACK
+Captures visual and adjacent environmental input through multi-band sensing.
+Specific bands remain redacted.
+
+2) BRIDGE LATTICE
+A microfilament conduit linking the synthetic eye to surviving neural pathways and a bonded relay bus.
+
+3) INTERPRETATION ENGINE
+Prioritizes hazard relevance, tags structure, predicts motion, and compresses overwhelming data into spatially intelligible overlays.
+
+4) SUBJECT-SIDE COGNITIVE FILTER
+The most unstable layer.
+The subject's own brain is not just receiving output; it is co-authoring final perception.
+
+Meaning:
+Two users would not see ORION the same way.
+What appears on-screen is partly machine, partly learned subject bias, partly stress state.`
+      },
+      {
+        id:"ORI-0311",
+        category:"architecture",
+        short:"Air-gapped interaction pathway and override limitations.",
+        content:`INTERACTION PATHWAY // SANITIZED
+
+ORION can interface with isolated systems under narrow conditions, but public myths overstate this.
+
+WHAT IT CAN DO
+- identify likely access architecture in nearby electronics
+- visualize probable circuit and control pathways
+- assist the subject in manipulating certain legacy or exposed systems
+- accelerate human-in-the-loop override attempts where physical access exists
+
+WHAT IT DOES NOT DO
+- magically own any system in sight
+- bypass every safeguard automatically
+- replace credentials, tools, or physical constraints
+- function as an all-range omnipotent intrusion device
+
+REALITY
+Its advantage is speed of interpretation, not instant impossibility-breaking.
+In practice, ORION turns the subject into an exceptionally dangerous systems reader, not a deity.`
+      },
+      {
+        id:"ORI-0402",
+        category:"chemistry",
+        short:"Carrier medium, bonding gel, and stabilization logic.",
+        content:`CHEMISTRY SUMMARY // INTERNAL
+
+The bonding process relies on a three-part support chemistry:
+
+A) BIO-CONDUCTIVE CARRIER
+A temporary transport medium used during injection to disperse conductive microstructures without immediate rejection.
+
+B) STABILIZATION GEL
+A viscous interface compound that cushions the anchor zone, limits inflammatory shear, and preserves micro-contact continuity during healing.
+
+C) ADAPTIVE BONDING COMPLEX
+A reactive layer designed to gradually settle from "foreign presence" to "accepted interface," reducing catastrophic immune refusal.
+
+Why this matters:
+The eye is not simply installed.
+The body has to be convinced, slowly and imperfectly, that the machine belongs.
+
+LIMITATION
+This archive intentionally withholds composition, proportions, and procedural handling.`
+      },
+      {
+        id:"ORI-0409",
+        category:"chemistry",
+        short:"Why rejection was fatal in prior subjects.",
+        content:`REJECTION PROFILE // PRIOR SUBJECTS
+
+Primary failure modes included:
+- violent inflammatory cascade
+- optic nerve destabilization
+- seizure onset during calibration
+- dissociative collapse when overlay dominance became uncontrollable
+- progressive inability to distinguish external reality from rendered threat layers
+
+Program conclusion:
+Mechanical compatibility alone was never enough.
+Successful use required a rare overlap of physiology, resilience, and perceptual tolerance.
+
+This is why the current active subject changed the program.
+She did not merely survive the implant.
+She metabolized the interface logic in a way others could not.`
+      },
+      {
+        id:"ORI-0501",
+        category:"security",
+        short:"Intrusion resistance and hostile control difficulty.",
+        content:`SECURITY POSTURE
+
+Question:
+Can ORION be hacked or externally controlled?
+
+Short answer:
+Not easily, not cleanly, and not without proximity, preparation, and enormous risk to the subject.
+
+Why hostile control is difficult:
+- bonded architecture is partly biological, partly machine
+- critical functions are segmented behind layered lockouts
+- the subject's brain acts as a noisy, unstable verification environment
+- many pathways require local continuity rather than remote command viability
+- stress states alter system behavior unpredictably
+
+External tampering risks:
+- sensory corruption
+- forced desync
+- pain spike
+- temporary blindness
+- induced phantom overlays
+- catastrophic neural distress
+
+Important:
+A hostile actor would be more likely to degrade ORION than "puppet" it.
+True control is harder than damage.`
+      },
+      {
+        id:"ORI-0510",
+        category:"security",
+        short:"Control-denial logic and anti-coercion notes.",
+        content:`CONTROL-DENIAL LOGIC
+
+ORION was built with the assumption that capture was possible.
+
+Therefore the system favors:
+- partial failure over obedient failure
+- lockout over transparent compromise
+- data corruption over clean exfiltration in high-risk states
+- subject pain warnings before silent takeover
+
+Known result:
+Under severe coercion, the system becomes less elegant, not more cooperative.
+
+This has consequences:
+A captured subject may experience worsening perception quality, severe migraines, involuntary target ghosting, or defensive lock states before any reliable hostile use is achieved.
+
+Program note:
+Security was never perfect.
+It was simply designed so theft would be uglier than deployment.`
+      },
+      {
+        id:"ORI-0602",
+        category:"phenomenology",
+        short:"Subject-reported perception: what ORION looks like from inside.",
+        content:`SUBJECT PHENOMENOLOGY // INTERNAL SUMMARY
+
+What the subject appears to see is not a flat HUD.
+
+Reported qualities include:
+- edges of powered devices glowing with implied structure
+- moving objects trailing projected future positions
+- weak heat or charge gradients presented as tint shifts
+- enclosed electronics feeling "outlined" before fully visible
+- architecture resolving into usable pathways rather than passive scenery
+
+The eye does not cover vision with constant clutter.
+When functioning well, it behaves more like instinct made visible.
+
+During high focus:
+- doors become failure points
+- cameras become cones and blind spots
+- wiring becomes veins
+- weapons become trajectories
+- people become risk vectors, posture markers, and weak angles
+
+This is why ORION is so effective and so corrosive.
+The world stops being neutral.`
+      },
+      {
+        id:"ORI-0607",
+        category:"phenomenology",
+        short:"Capability summary: what the active subject can do with it.",
+        content:`CAPABILITY SUMMARY // ACTIVE SUBJECT
+
+Observed strengths:
+- extraordinary threat parsing in dense environments
+- rapid mapping of device relationships
+- faster-than-normal recognition of control architecture
+- predictive route reading during close-quarters movement
+- assisted interaction with isolated or partially damaged electronics
+- high-quality target prioritization under pressure
+
+Commonly overstated myths:
+- "sees everything" -> false
+- "unhackable" -> false
+- "controls anything instantly" -> false
+- "never misses" -> false
+
+Accurate framing:
+The subject functions like a human intrusion engine with unnatural sensory acceleration.
+She still needs line, timing, judgment, and nerve.
+The eye widens what is possible; it does not erase consequences.`
+      },
+      {
+        id:"ORI-0612",
+        category:"phenomenology",
+        short:"Cognitive cost, strain, and why the power comes with teeth.",
+        content:`COGNITIVE COST
+
+ORION gives with one hand and takes with the other.
+
+Sustained use can produce:
+- migraines
+- nosebleeds
+- tremor
+- sensory detachment
+- emotional narrowing
+- sleep fragmentation
+- visual residue after shutdown
+- compulsive scanning behavior even in safe spaces
+
+Psychological concern:
+Once the system teaches the brain to see hidden structure everywhere, ordinary life can begin to feel false, thin, or delayed.
+
+The subject does not merely wield ORION.
+She lives downstream of it.`
+      },
+      {
+        id:"ORI-0701",
+        category:"incident",
+        short:"Post-trauma retrofit note after ocular loss.",
+        content:`POST-INCIDENT RETROFIT NOTE
+
+Following catastrophic loss of the subject's right eye during aborted raid conditions, ORION integration was revised from theoretical augmentation pathway to urgent reconstruction pathway.
+
+Major changes:
+- reinforced orbital anchor
+- revised bridge lattice tolerance
+- stricter thermal throttling
+- improved anti-shear stabilization at the interface margin
+- more aggressive pain-alert thresholds
+
+Unexpected outcome:
+Traumatic deployment appears to have accelerated subject dependence and deepened machine-subject bonding.
+
+Working concern:
+The retrofit made ORION harder to separate from the subject's sense of self.`
+      },
+      {
+        id:"ORI-0708",
+        category:"incident",
+        short:"Why the subject later began to tamper with her own protocol files.",
+        content:`INTERNAL CONCERN // UNAUTHORIZED FAMILIARITY
+
+The active subject has demonstrated increasing intuitive familiarity with ORION behavior, including:
+- recognizing hidden system states before diagnostics flag them
+- anticipating lockout behavior
+- identifying trace signatures in archived protocol layers
+- navigating restricted architecture with unusual speed
+
+Concern:
+The subject no longer interacts with ORION as a user alone.
+She interacts with it as though she is reading herself.
+
+This presents two possibilities:
+1) unparalleled mastery
+2) destabilizing self-modification risk
+
+Audit note:
+Archive traces associated with protocol drift include an unauthorized signature:
+mink.root`
+      }
+    ];
+
+    const state = {
+      category: "all",
+      selectedId: null,
+      query: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const norm = (s) => (s || "").toLowerCase().trim();
+
+    function playBar(){
+      const bar = $("loader");
+      bar.style.opacity = "1";
+      bar.style.width = "0%";
+      const steps = [18, 38, 61, 84, 100];
+      let i = 0;
+      const tick = () => {
+        bar.style.width = (steps[i] || 100) + "%";
+        i++;
+        if(i >= steps.length){
+          setTimeout(() => {
+            bar.style.opacity = "0";
+            bar.style.width = "0%";
+          }, 180);
+          return;
+        }
+        setTimeout(tick, 80 + Math.random() * 80);
+      };
+      tick();
+    }
+
+    function matches(file, q){
+      if(!q) return true;
+      const hay = [file.id, file.category, file.short || "", file.content || ""].join(" ").toLowerCase();
+      return hay.includes(q);
+    }
+
+    function filteredFiles(){
+      const q = norm(state.query);
+      return FILES
+        .filter(f => state.category === "all" ? true : f.category === state.category)
+        .filter(f => matches(f, q));
+    }
+
+    function countCategory(key){
+      const q = norm(state.query);
+      return FILES.filter(f => f.category === key).filter(f => matches(f, q)).length;
+    }
+
+    function renderCategories(){
+      const host = $("catList");
+      host.innerHTML = "";
+      const total = FILES.filter(f => matches(f, norm(state.query))).length;
+      $("catCountChip").textContent = total + " files";
+
+      const allBtn = document.createElement("button");
+      allBtn.className = "navBtn" + (state.category === "all" ? " active" : "");
+      allBtn.innerHTML = `
+        <div class="navTop">
+          <div class="navName">All</div>
+          <div class="count">${total}</div>
+        </div>
+        <div class="navDesc">All internal ORION records.</div>
+      `;
+      allBtn.onclick = () => setCategory("all");
+      host.appendChild(allBtn);
+
+      for(const c of CATEGORIES){
+        const btn = document.createElement("button");
+        btn.className = "navBtn" + (state.category === c.key ? " active" : "");
+        btn.innerHTML = `
+          <div class="navTop">
+            <div class="navName">${escapeHTML(c.name)}</div>
+            <div class="count">${countCategory(c.key)}</div>
+          </div>
+          <div class="navDesc">${escapeHTML(c.desc)}</div>
+        `;
+        btn.onclick = () => setCategory(c.key);
+        host.appendChild(btn);
+      }
+    }
+
+    function renderFiles(){
+      const host = $("fileList");
+      host.innerHTML = "";
+      const files = filteredFiles();
+      $("docCountChip").textContent = files.length + " listed";
+
+      if(files.length === 0){
+        host.innerHTML = `<div class="viewerSub"><span class="muted">No files match the current filter.</span></div>`;
+        return;
+      }
+
+      for(const f of files){
+        const btn = document.createElement("button");
+        btn.className = "fileBtn" + (state.selectedId === f.id ? " active" : "");
+        btn.innerHTML = `
+          <div class="fileTop">
+            <div class="fileId">${escapeHTML(f.id)}</div>
+            <div class="fileMeta">${escapeHTML(f.category)}</div>
+          </div>
+          <div class="fileShort">${escapeHTML(f.short || "")}</div>
+        `;
+        btn.onclick = () => { playBar(); openFile(f); };
+        host.appendChild(btn);
+      }
+    }
+
+    function renderViewer(file){
+      if(!file){
+        $("viewerTitle").textContent = "ORION PROJECT";
+        $("viewerChip").textContent = "ready";
+        $("viewerSub").innerHTML = `Internal archive for architecture, diagnostics, phenomenology, and subject integration notes.`;
+        $("viewerBox").textContent =
+`Select a category, then choose a file.
+
+Archive scope:
+- how the interface was integrated
+- what the system is made of conceptually
+- how diagnostics classify failure states
+- what the subject sees and can do
+- why hostile control is difficult, ugly, and unstable
+
+Compatibility remains singular.`;
+        return;
+      }
+
+      $("viewerTitle").textContent = file.id;
+      $("viewerChip").textContent = "viewing";
+      $("viewerSub").innerHTML =
+        `<span class="muted">Category:</span> <span class="accent">${file.category.toUpperCase()}</span> <span class="muted">• Internal summary</span>`;
+      $("viewerBox").textContent = file.content;
+    }
+
+    function setCategory(key){
+      state.category = key;
+      state.selectedId = null;
+      $("activeCategoryChip").textContent = key.toUpperCase();
+      renderCategories();
+      renderFiles();
+      renderViewer(null);
+    }
+
+    function openFile(file){
+      state.selectedId = file.id;
+      renderFiles();
+      renderViewer(file);
+    }
+
+    function escapeHTML(str){
+      return (str || "").replace(/[&<>"']/g, m => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+      }[m]));
+    }
+
+    $("search").addEventListener("input", (e) => {
+      state.query = e.target.value || "";
+      renderCategories();
+      renderFiles();
+      const visible = filteredFiles().some(f => f.id === state.selectedId);
+      if(!visible){
+        state.selectedId = null;
+        renderViewer(null);
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if(e.key === "/" && document.activeElement !== $("search")){
+        e.preventDefault();
+        $("search").focus();
+      }
+      if(e.key === "Escape"){
+        state.query = "";
+        $("search").value = "";
+        state.selectedId = null;
+        renderCategories();
+        renderFiles();
+        renderViewer(null);
+      }
+    });
+
+    function init(){
+      $("stamp").textContent = "last updated: 2026-03-05";
+      $("activeCategoryChip").textContent = "ALL";
+      renderCategories();
+      renderFiles();
+      const startFile = FILES.find(f => f.id === "ORI-0001");
+      if(startFile){
+        playBar();
+        openFile(startFile);
+      } else {
+        renderViewer(null);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
